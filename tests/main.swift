@@ -317,19 +317,28 @@ for (input, expected, keepWord) in undoCases {
   if !ok { failed += 1 }
   print(ok ? "ok  " : "FAIL", "annule :", screen, "| liste :", kept ?? "-", ok ? "" : "   (attendu : \(expected) | \(keepWord ?? "-"))")
 }
-// Exercise the keystrokes, including an editor dropping the first insertion.
-// The engine's logical edit alone cannot catch this failure.
-func replayTyping(_ input: String, dropFirst: Bool = false) -> String {
+
+// Replay exactly what the keyboard emits. Reject a detached cedilla, as some
+// editors do. Swift String equality by itself treats both encodings as equal.
+func replayTyping(_ input: String) -> String {
   let session = TypingSession()
   var screen = ""
+  var selected = 0
   for ch in input {
     let backspace = ch == "\u{8}"
     let edit = backspace ? session.backspace(repeating: false)?.edit : session.type(ch)
-    if let edit {
-      let keys = edit.keyboardReplacement
-      screen.removeLast(keys.delete)
-      screen += keys.insert.dropFirst(dropFirst ? 1 : 0)
+    edit?.forEachReplacementKey { key in
+      switch key {
+      case .selectLeft: selected += 1
+      case .backspace: screen.removeLast()
+      case .text(let text):
+        if text.unicodeScalars.first?.value == 0x327 { return }
+        screen.removeLast(selected)
+        selected = 0
+        screen += text
+      }
     }
+    precondition(selected == 0)
     if !backspace { screen.append(ch) }
     else if edit == nil { screen.removeLast() }
   }
@@ -340,15 +349,24 @@ for (typed, expected) in [
   ("ca\n", "ça\n"), ("ca ca ca ", "ça ça ça "), ("a ", "a "), ("ça ", "ça "),
   ("avant ca \u{8}\u{8}", "avant ca"), ("avant ca. \u{8}\u{8}", "avant ca."),
   ("ca.fr ", "ca.fr "), ("francais ", "français "),
+  ("je fais ca tous les jours ", "je fais ça tous les jours "),
+  ("je fais ca tous les jours", "je fais ça tous les jours"),
+  ("Ca, ca marche !", "Ça, ça marche !"),
 ] {
   total += 1
-  if replayTyping(typed) != expected { failed += 1; print("FAIL replay", typed.debugDescription) }
-}
-for typed in ["ca ", "Ca!", "CA ", "ca. ", "ca\n", "avant ca ca ca "] {
-  total += 1
-  if replayTyping(typed, dropFirst: true) != typed {
+  if !replayTyping(typed).utf8.elementsEqual(expected.utf8) {
     failed += 1
-    print("FAIL missing cedilla", typed.debugDescription)
+    print("FAIL replay", typed.debugDescription)
+  }
+}
+for (typed, expected) in [("ca ", "ça"), ("Ca!", "Ça"), ("CA ", "ÇA"), ("ca. ", "ça.")] {
+  total += 1
+  let session = TypingSession()
+  var keys: [ReplacementKey] = []
+  for ch in typed { session.type(ch)?.forEachReplacementKey { keys.append($0) } }
+  if keys != Array(repeating: .selectLeft, count: expected.count) + [.text(expected)] {
+    failed += 1
+    print("FAIL grouped replacement", typed.debugDescription)
   }
 }
 

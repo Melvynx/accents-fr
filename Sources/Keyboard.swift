@@ -259,19 +259,21 @@ final class Keyboard: @unchecked Sendable {
   }
 
   private static func apply(_ edit: Edit, proxy: CGEventTapProxy) {
-    // Keep one Unicode character per key for Chromium and chat clients. Events
-    // enter *after* our own tap, so the keyboard thread never sees these again.
-    func press(_ code: CGKeyCode, _ ch: Character? = nil) {
+    func press(_ code: CGKeyCode, flags: CGEventFlags = [], text: String? = nil) {
       guard let down = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: true) else { return }
-      down.flags = []
-      if let ch {
-        let text = Array(String(ch).utf16)
-        down.keyboardSetUnicodeString(stringLength: text.count, unicodeString: text)
+      down.flags = flags
+      if let text {
+        let units = Array(text.utf16)
+        down.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
       }
       replay(down, proxy: proxy)
     }
-    let replacement = edit.keyboardReplacement
-    for _ in 0..<replacement.delete { press(51) }
-    for ch in replacement.insert { press(0, ch) }
+    edit.forEachReplacementKey { key in
+      switch key {
+      case .backspace: press(51)
+      case .selectLeft: press(123, flags: .maskShift)
+      case .text(let text): press(text.utf16.count > 1 ? 8 : 0, text: text)
+      }
+    }
   }
 }

@@ -50,16 +50,23 @@ final class TypingSession {
   }
 }
 
+enum ReplacementKey: Equatable {
+  case backspace
+  case selectLeft
+  case text(String)
+}
+
 extension Edit {
-  // Keep the user's c in place. If a busy editor misses the combining cedilla,
-  // "ca" stays readable instead of losing its first letter. Keep the logical
-  // edit intact so undo still replaces both graphemes, even before a period.
-  var keyboardReplacement: (delete: Int, insert: String) {
+  func forEachReplacementKey(_ send: (ReplacementKey) -> Void) {
     switch (old, new) {
     case ("ca", "ça"), ("Ca", "Ça"), ("CA", "ÇA"):
-      return (delete - 1, "\u{0327}" + insert.dropFirst())
+      // Some editors discard a standalone combining mark. Replace the selection
+      // with one precomposed string, including a pending period if present.
+      for _ in 0..<delete { send(.selectLeft) }
+      send(.text(insert.precomposedStringWithCanonicalMapping))
     default:
-      return (delete, insert)
+      for _ in 0..<delete { send(.backspace) }
+      for ch in insert { send(.text(String(ch))) }
     }
   }
 }
