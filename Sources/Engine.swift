@@ -388,6 +388,8 @@ final class Engine {
 
   private func shouldAccentA(_ k: Int, prev: String, next: Token) -> Bool {
     let n = next.key
+    // A sign-off after a comma starts a new phrase, even after a capitalized name.
+    if k > 0, history[k - 1].sep.contains(","), ["demain", "bientot", "midi"].contains(n) { return true }
     if Self.subjects.contains(prev) { return false }
     if ["mise", "mises"].contains(prev) && n == "jour" { return true }
     if Self.beforeTo.contains(prev) || Self.beForms.contains(prev) { return true }

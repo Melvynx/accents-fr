@@ -266,21 +266,21 @@ func label(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular, colo
 func statusIcon(filled: Bool) -> NSImage {
   let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
     let box = NSBezierPath(roundedRect: rect.insetBy(dx: 1.5, dy: 1.5), xRadius: 4.5, yRadius: 4.5)
-    let glyph = NSAttributedString(string: "é", attributes: [
-      .font: NSFont(name: "Geist-SemiBold", size: 12.5) ?? .systemFont(ofSize: 12.5, weight: .semibold),
-      .foregroundColor: NSColor.black,
-    ])
-    let size = glyph.size()
-    let origin = NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2 + 0.5)
     NSColor.black.set()
     if filled {
       box.fill()
-      NSGraphicsContext.current?.compositingOperation = .destinationOut // the letter is cut out
+      NSGraphicsContext.current?.cgContext.setBlendMode(.destinationOut)
     } else {
       box.lineWidth = 1.2
       box.stroke()
     }
-    glyph.draw(at: origin)
+    let glyph = lettering()
+    var transform = AffineTransform()
+    transform.translate(x: rect.midX, y: rect.midY)
+    transform.scale(x: 0.018, y: -0.018)
+    transform.translate(x: -510, y: -465)
+    glyph.transform(using: transform)
+    glyph.fill()
     return true
   }
   image.isTemplate = true // follows the light / dark menu bar

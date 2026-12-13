@@ -11,7 +11,8 @@ for arch in arm64 x86_64; do
   xcrun swiftc -O -target "$arch-apple-macosx14.0" Sources/*.swift -o "$work/$arch"
 done
 xcrun lipo -create "$work/arm64" "$work/x86_64" -output "$app/Contents/MacOS/AccentsFR"
-swift tools/make-icon.swift "$work/AccentsFR.iconset"
+xcrun swiftc Sources/Lettering.swift tools/make-icon.swift -o "$work/make-icon"
+"$work/make-icon" "$work/AccentsFR.iconset"
 iconutil -c icns "$work/AccentsFR.iconset" -o "$app/Contents/Resources/AccentsFR.icns"
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

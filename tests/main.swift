@@ -3,7 +3,16 @@
 import Foundation
 
 var cases: [(String, String)] = [
+  ("Merci, a demain !", "Merci, à demain !"),
+  ("Merci Paul, a bientot.", "Merci Paul, à bientôt."),
+  ("Paul a demain une reunion.", "Paul a demain une réunion."),
   // Keep every example on the website in sync with the real engine.
+  ("Jai deja prepare la presentation.", "J'ai déjà préparé la présentation."),
+  ("Tu peux verifier ca avant midi ?", "Tu peux vérifier ça avant midi ?"),
+  ("A demain !", "À demain !"),
+  ("Je verifie le fichier.", "Je vérifie le fichier."),
+  ("Jai verifie le fichier.", "J'ai vérifié le fichier."),
+  ("La reunion est a midi.", "La réunion est à midi."),
   ("Jai deja verifie ca.", "J'ai déjà vérifié ça."),
   ("Jecris en francais.", "J'écris en français."),
   ("Cest deja fait.", "C'est déjà fait."),

@@ -35,8 +35,10 @@
   <header>
     <nav aria-label="Navigation principale">
       <a class="brand" href="/"><img src="/icon.png" width="46" height="46" alt="">Accents FR</a>
-      <a class="apps" href="https://melvynx.dev/apps">Autres apps <svg aria-hidden="true"><use href="#external"/></svg></a>
-      <a class="github" href="https://github.com/Melvynx/accents-fr" aria-label="Code source sur GitHub"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+      <a href="#fonctions">Fonctionnalités</a>
+      <a href="#installation">Installation</a>
+      <a class="faq-link" href="#faq">FAQ</a>
+      <a class="github" href="https://github.com/Melvynx/accents-fr" aria-label="Code source sur GitHub"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
     </nav>
   </header>
   <main>
@@ -46,36 +48,139 @@
           <span class="voice">J’écris en français.</span>
           <span aria-hidden="true" class="print">J<span class="apostrophe">’</span><span class="acute">e<svg viewBox="0 0 32 32"><path d="M3 29C2 28 2 27 4 25L23 3C27-2 34 4 29 9L7 28Q4 31 3 29Z"/></svg></span>cris en <i>fran<span class="cedilla">c<svg viewBox="0 0 29 29"><path d="M15 0 11 7C26 5 28 20 13 25 8 27 4 26 1 25 0 24 0 23 2 22 19 22 20 10 8 11 5 11 5 10 6 8L11 0Z"/></svg></span>ais.</i></span>
         </h1>
-        <button class="toggle" type="button" role="switch" aria-checked="true" aria-label="Correction de l’exemple" hidden>
+        <button class="toggle" type="button" role="switch" aria-checked="true" aria-label="Correction de l’exemple" aria-controls="example note-text" hidden>
           <span>Sans</span><span class="track"></span><span>Avec Accents FR</span>
         </button>
       </div>
-      <p class="intro">Garde ton clavier QWERTY. Accents&nbsp;FR ajoute les accents et les apostrophes pendant que tu tapes.</p>
+      <p class="intro">Garde ton clavier QWERTY. Ton Mac ajoute les accents et les apostrophes pendant que tu tapes.</p>
       <a class="download" href="https://github.com/Melvynx/accents-fr/releases/latest/download/Accents-FR.zip"><svg aria-hidden="true"><use href="#apple"/></svg>Télécharger pour Mac</a>
       <p class="compatibility">Gratuit · macOS 14+ · Intel et Apple silicon</p>
     </section>
-    <section class="help" aria-label="Mode d’emploi">
-      <details id="installation">
-        <summary>Comment l’installer ?</summary>
+    <section class="showcase wrap" aria-label="Démonstration de l’app dans la barre des menus">
+      <div class="desktop">
+        <div class="bar" aria-hidden="true">
+          <svg><use href="#apple"/></svg><b>Notes</b><span>Fichier</span><span>Édition</span><span>Présentation</span>
+          <span class="app-symbol">é</span>
+          <svg viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-3 8 0" stroke-width="2.6"/><circle cx="12" cy="19" r="1"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <svg viewBox="0 0 24 24"><rect width="20" height="7" x="2" y="2" rx="3.5"/><rect width="20" height="7" x="2" y="14" rx="3.5"/><circle cx="6" cy="5.5" r="1.25"/><circle cx="18" cy="17.5" r="1.25"/></svg>
+          <time>09:41</time>
+        </div>
+        <div class="note">
+          <div class="toolbar" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <svg viewBox="0 0 24 24"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M15 5l4 4M9 15l1-5L19 1l4 4-9 9Z"/></svg>
+            <b>Aa</b>
+            <svg viewBox="0 0 24 24"><path d="M7 10H4v11h16V10h-3M12 15V2m-4 4 4-4 4 4"/></svg>
+          </div>
+          <h2>Pour demain</h2>
+          <div class="note-text" id="note-text">
+            <p>J<mark>’</mark>ai d<mark>é</mark>j<mark>à</mark> pr<mark>é</mark>par<mark>é</mark> la pr<mark>é</mark>sentation.<br>Tu peux v<mark>é</mark>rifier <mark>ç</mark>a avant midi&nbsp;?</p>
+            <p>Merci, <mark>à</mark> demain&nbsp;!</p>
+          </div>
+        </div>
+        <div class="mac-menu">
+          <div class="identity"><img src="/icon.png" alt="" width="42" height="42"><div><b>Accents FR</b><span id="status">Actif · corrige pendant la frappe</span></div></div>
+          <button class="mac-toggle" type="button" role="switch" aria-checked="true" aria-label="Correction automatique dans la démo">Correction automatique <span class="track"></span></button>
+          <button class="history-link" type="button" aria-expanded="false" aria-controls="history">Voir l’historique <span>7</span></button>
+          <div id="history" hidden><small>Dernières corrections</small><div>a <span>→</span> à</div><div>ca <span>→</span> ça</div><div>verifier <span>→</span> vérifier</div></div>
+          <a href="#exceptions">Mots à ne pas corriger…</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="fonctions" class="wrap section">
+      <div class="examples">
+        <div>
+          <p class="eyebrow">Pendant la frappe</p>
+          <h2>Le bon accent, <br>au <i>bon endroit.</i></h2>
+          <p class="copy">Un espace ou un signe de ponctuation suffit. Accents&nbsp;FR regarde les mots voisins pour choisir la bonne forme.</p>
+          <div class="choices" role="group" aria-label="Exemples de correction">
+            <button type="button" aria-pressed="true" data-case="0">Contexte</button>
+            <button type="button" aria-pressed="false" data-case="1">Accents</button>
+            <button type="button" aria-pressed="false" data-case="2">Apostrophes</button>
+          </div>
+        </div>
+        <div class="paper">
+          <div class="writing" aria-live="polite" aria-atomic="true">
+            <div><s>Je verifie le fichier.</s><p>Je v<em>é</em>rifie le fichier.</p></div>
+            <div><s>Jai verifie le fichier.</s><p>J<em>’</em>ai v<em>é</em>rifi<em>é</em> le fichier.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap controls" aria-labelledby="keep-control">
+      <h2 id="keep-control">Tu gardes <i>la main.</i></h2>
+      <div class="trio">
+        <article>
+          <div class="illustration undo" aria-hidden="true">
+            <div class="key"><svg viewBox="0 0 40 28"><path d="M13 3h21a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H13a4 4 0 0 1-3-1.4L2 14l8-9.6A4 4 0 0 1 13 3Z"/><path d="m18 9 10 10m0-10L18 19"/></svg></div><i>× 2</i>
+          </div>
+          <h3>Une correction en trop ?</h3>
+          <p>Après un espace, appuie deux fois sur Retour arrière dans les trois secondes. Tu retrouves ce que tu avais tapé.</p>
+        </article>
+        <article id="exceptions">
+          <div class="illustration exceptions" aria-hidden="true">
+            <div class="file"><div>Mots à ne pas corriger.txt</div><span>Hermes<br>Andre<br>Chloe</span></div>
+          </div>
+          <h3>Tes mots à toi</h3>
+          <p>Un prénom, un pseudo, une marque… Ajoute tes exceptions dans un fichier texte depuis le menu é. Une par ligne.</p>
+        </article>
+        <article>
+          <div class="illustration local" aria-hidden="true">
+            <svg viewBox="0 0 150 104"><rect x="16" y="8" width="118" height="80" rx="7"/><path d="M18 88H3q0 8 12 8h120q12 0 12-8zM66 12h18"/><rect class="lock" x="60" y="43" width="30" height="24" rx="4"/><path class="shackle" d="M66 44V34a9 9 0 0 1 18 0v10"/><path class="hole" d="M75 53v5"/></svg>
+          </div>
+          <h3>Même sans Wi-Fi</h3>
+          <p>Tout se passe sur ton Mac, sans compte. Tu peux consulter les 1&nbsp;000 dernières corrections et effacer l’historique à tout moment.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="installation" id="installation">
+      <div class="wrap steps">
+        <div>
+          <p class="eyebrow">Installation</p>
+          <h2>Un petit <i>é</i> dans <br>ta barre des menus.</h2>
+          <a class="download" href="https://github.com/Melvynx/accents-fr/releases/latest/download/Accents-FR.zip"><svg aria-hidden="true"><use href="#apple"/></svg>Télécharger pour Mac</a>
+        </div>
         <ol>
-          <li>Décompresse le ZIP et glisse <strong>Accents FR</strong> dans le dossier Applications.</li>
-          <li>Ouvre l’app. Dans <strong>Réglages Système → Confidentialité et sécurité → Accessibilité</strong>, autorise Accents FR à corriger les mots que tu tapes.</li>
-          <li>Dans Notes, tape «&nbsp;cest deja fait&nbsp;» puis un espace. Tu devrais lire «&nbsp;c’est déjà fait&nbsp;».</li>
+          <li><h3>Glisse l’app dans Applications</h3><p>Ouvre le ZIP téléchargé, déplace Accents FR dans le dossier Applications et lance l’app.</p></li>
+          <li><h3>Autorise la correction</h3><p>Dans Réglages Système → Confidentialité et sécurité → Accessibilité, active Accents FR. Cette permission lui permet de remplacer le mot que tu viens de taper.</p></li>
+          <li><h3>Essaie dans Notes</h3><p>Tape <strong>cest deja fait</strong> puis un espace. Tu devrais lire «&nbsp;c’est déjà fait&nbsp;». Pour mettre l’app en pause, clique sur le é dans la barre des menus.</p></li>
         </ol>
-      </details>
-      <details>
-        <summary>Comment annuler une correction ?</summary>
-        <p>Après l’espace, appuie deux fois sur <strong>Retour arrière</strong> dans les trois secondes. La première pression retire l’espace, la seconde rétablit le mot.</p>
-        <p>Dans le menu <strong>é</strong>, tu peux mettre la correction en pause ou ajouter des exceptions dans «&nbsp;Mots à ne pas corriger…&nbsp;». La règle «&nbsp;ca&nbsp;» → «&nbsp;ça&nbsp;» reste prioritaire.</p>
-      </details>
-      <details>
-        <summary>Où vont mes données ?</summary>
-        <p>Tout reste sur ton Mac. L’app fonctionne hors ligne, sans compte. Son historique conserve jusqu’à 1&nbsp;000 corrections. Tu peux le vider dans <strong>é → Voir l’historique → Effacer</strong>.</p>
-      </details>
+      </div>
+    </section>
+
+    <section class="wrap questions section" id="faq">
+      <h2>Questions <br><i>fréquentes.</i></h2>
+      <div>
+        <details>
+          <summary>Est-ce que ça marche avec mon Mac ?</summary>
+          <p>Il te faut macOS 14 Sonoma ou une version plus récente. Le même téléchargement fonctionne sur les Mac Intel et Apple silicon. L’app est signée avec Developer ID et notarisée par Apple.</p>
+        </details>
+        <details>
+          <summary>Est-ce que l’app corrige aussi le code ?</summary>
+          <p>Accents FR laisse de côté les liens, les adresses e-mail et le texte collé. La correction est désactivée dans plusieurs éditeurs et terminaux, dont VS Code, Xcode, Cursor, Terminal et iTerm2.</p>
+        </details>
+        <details>
+          <summary>Que se passe-t-il si un mot est ambigu ?</summary>
+          <p>L’app se sert du contexte proche, mais elle peut se tromper. Si le dictionnaire de macOS tarde à répondre, un mot rare peut rester inchangé. Utilise le menu é pour gérer les exceptions. La règle «&nbsp;ca&nbsp;» → «&nbsp;ça&nbsp;» reste prioritaire.</p>
+        </details>
+        <details>
+          <summary>Qu’est-ce qui est enregistré ?</summary>
+          <p>Les corrections, tes préférences et les exceptions restent sur le Mac. Pour vider la liste des corrections, choisis é → Voir l’historique → Effacer. L’app ne transmet pas le texte à un service en ligne.</p>
+        </details>
+        <details>
+          <summary>C’est vraiment gratuit ?</summary>
+          <p>Oui. Tu peux aussi consulter, modifier et partager le <a href="https://github.com/Melvynx/accents-fr">code source sur GitHub</a> sous licence MIT.</p>
+        </details>
+      </div>
     </section>
   </main>
-  <footer>
-    <a href="https://melvynx.dev">Par Melvyn Malherbe</a>
+  <footer class="wrap">
+    <a href="https://melvynx.dev"><img src="/icon.png" alt="" width="36" height="36">Par Melvyn Malherbe</a>
+    <a href="https://melvynx.dev/apps">Autres apps <svg aria-hidden="true"><use href="#external"/></svg></a>
     <a href="https://github.com/Melvynx/accents-fr/releases">Versions <svg aria-hidden="true"><use href="#external"/></svg></a>
   </footer>
 </body>
