@@ -240,6 +240,53 @@ cases += [
   ("cest tres tres tres puissant sil te plait.", "c'est très très très puissant s'il te plaît."),
 ]
 
+// Common phrases must work on the first pass, before a system spellcheck returns.
+cases += [
+  ("pour voir si il manque des trucs ", "pour voir s'il manque des trucs "),
+  ("Si il veut ", "S'il veut "), ("si ils sont la.", "s'ils sont là."),
+  ("SI ILS VEULENT ", "S'ILS VEULENT "), ("si elle veut ", "si elle veut "),
+  ("si, il vient ", "si, il vient "), ("si  il veut ", "si  il veut "),
+  ("si ilCode ", "si ilCode "), ("si il.fr ", "si il.fr "),
+  ("jusqua demain ", "jusqu'à demain "), ("Jusqua la fin ", "Jusqu'à la fin "),
+  ("jusqu'a la fin ", "jusqu'à la fin "), ("jusquà demain ", "jusqu'à demain "),
+  ("de cette maniere ", "de cette manière "), ("les differentes manieres ", "les différentes manières "),
+  ("par defaut ", "par défaut "), ("le developpeur ", "le développeur "),
+  ("les developpeurs ", "les développeurs "), ("il faut separer les elements ", "il faut séparer les éléments "),
+  ("le parametre ", "le paramètre "), ("je dois resoudre le probleme ", "je dois résoudre le problème "),
+  ("je recois le mail ", "je reçois le mail "), ("il recoit le lien ", "il reçoit le lien "),
+  ("ils recoivent le mail ", "ils reçoivent le mail "), ("cest etrange ", "c'est étrange "),
+  ("jai recemment teste ", "j'ai récemment testé "), ("cest evident ", "c'est évident "),
+  ("evidemment ", "évidemment "), ("en prive ", "en privé "), ("il me prive de tout ", "il me prive de tout "),
+  ("la camera ", "la caméra "), ("le theme ", "le thème "), ("un element ", "un élément "),
+  ("schema ", "schema "), ("le schema ", "le schéma "), ("open the schema ", "open the schema "),
+  ("open the camera ", "open the camera "), ("change the theme ", "change the theme "),
+  ("this element is new ", "this element is new "), ("theme.js ", "theme.js "),
+  ("relance la tache ", "relance la tâche "), ("la liste des taches ", "la liste des tâches "),
+  ("une nouvelle tache ", "une nouvelle tâche "), ("une tache de cafe ", "une tache de café "),
+  ("enleve la tache ", "enlève la tache "), ("les taches de peinture ", "les taches de peinture "),
+  ("les memes fichiers ", "les mêmes fichiers "), ("les memes images ", "les mêmes images "),
+  ("les memes ", "les memes "), ("the same memes ", "the same memes "),
+  ("telecharge le fichier ", "télécharge le fichier "), ("jai telecharge le fichier ", "j'ai téléchargé le fichier "),
+  ("implemente la fonction ", "implémente la fonction "), ("il a implemente ", "il a implémenté "),
+  ("deplace la page ", "déplace la page "), ("il a deplace la page ", "il a déplacé la page "),
+  ("lutilisateur ouvre le lien ", "l'utilisateur ouvre le lien "),
+  ("lemail de lutilisateur ", "l'email de l'utilisateur "), ("la page saffiche ", "la page s'affiche "),
+  ("merci dafficher lerreur ", "merci d'afficher l'erreur "), ("il vient denvoyer le mail ", "il vient d'envoyer le mail "),
+  ("jouvre lhistorique ", "j'ouvre l'historique "), ("il sappelle Paul ", "il s'appelle Paul "),
+  ("il nexiste pas ", "il n'existe pas "), ("je narrive pas ", "je n'arrive pas "),
+  ("il naffiche rien ", "il n'affiche rien "), ("je texplique ", "je t'explique "),
+  ("pour taider ", "pour t'aider "), ("lacces au site ", "l'accès au site "),
+  ("a linterieur ", "à l'intérieur "), ("lobjectif de lannee ", "l'objectif de l'année "),
+  ("lancienne page ", "l'ancienne page "), ("letat de la page ", "l'état de la page "),
+  ("dimage ", "d'image "), ("demail ", "d'email "), ("jouvre ladresse ", "j'ouvre l'adresse "),
+  ("la personne qui vient ", "la personne qui vient "), ("je lui parle ", "je lui parle "),
+  ("quelle est la question ?", "quelle est la question ?"), ("le test marche ", "le test marche "),
+  ("abc'saffiche ", "abc'saffiche "), ("abc’saffiche ", "abc’saffiche "),
+  ("d'aujourdhui ", "d'aujourd'hui "), ("daller la terrasse ", "daller la terrasse "),
+  ("lutilisateur.fr ", "lutilisateur.fr "), ("@lemail ", "@lemail "), ("jouvreTest ", "jouvreTest "),
+  ("on a une tache sur le mur ", "on a une tache sur le mur "),
+]
+
 var failed = 0
 // Typos fixed with backspace, even back into the previous word
 cases += [("desac\u{8}\u{8}activer sil\u{8}l te plait.", "désactiver s'il te plaît."), ("je suis pass \u{8}e chez moi.", "je suis passé chez moi.")]
@@ -281,6 +328,7 @@ for (index, pair) in cases.enumerated() {
 // Two backspaces right after a fix (the space, then into the word) put back what was typed,
 // like Keyboard.swift does. Only a word the dictionary does not know joins the list of words never corrected.
 let undoCases: [(String, String, String?)] = [
+  ("si il ", "si il", nil), ("si ils ", "si ils", nil),
   ("le francais ", "le francais", "francais"),
   ("il va a la ", "il va a la", nil),
   ("jai verifie ", "j'ai verifie", "verifie"),

@@ -67,6 +67,16 @@ final class FrenchSpelling {
     "dapres": "d'après", "dou": "d'où", "nimporte": "n'importe", "sest": "s'est",
     "lidee": "l'idée", "lapp": "l'app", "lurl": "l'url", "lheure": "l'heure", "lecole": "l'école",
     "lecran": "l'écran", "dautre": "d'autre", "dautres": "d'autres",
+    "jusqua": "jusqu'à", "jusquà": "jusqu'à", "jouvre": "j'ouvre", "texplique": "t'explique",
+    "taider": "t'aider", "saffiche": "s'affiche", "safficher": "s'afficher", "sappelle": "s'appelle",
+    "naffiche": "n'affiche", "nutilise": "n'utilise", "nexiste": "n'existe", "narrive": "n'arrive",
+    "dafficher": "d'afficher", "denvoyer": "d'envoyer", "demail": "d'email", "dimage": "d'image",
+    "dacces": "d'accès", "derreur": "d'erreur", "dagent": "d'agent",
+    "lemail": "l'email", "lutilisateur": "l'utilisateur", "lerreur": "l'erreur", "lhistorique": "l'historique",
+    "linterieur": "l'intérieur", "lacces": "l'accès", "lannee": "l'année", "letat": "l'état",
+    "ladresse": "l'adresse", "lobjectif": "l'objectif", "lancien": "l'ancien", "lancienne": "l'ancienne",
+    "lintegralite": "l'intégralité", "lusage": "l'usage", "labonnement": "l'abonnement", "laction": "l'action",
+    "lediteur": "l'éditeur", "loption": "l'option", "linverse": "l'inverse", "lajouter": "l'ajouter",
     "tres": "très", "deja": "déjà", "apres": "après", "etre": "être", "ete": "été",
     "francais": "français", "bientot": "bientôt", "dictee": "dictée", "creer": "créer",
   ]
@@ -112,13 +122,20 @@ final class FrenchSpelling {
   }
 
   func fix(_ typed: String, previous: String?, french: Bool) -> String {
+    if previous == "jusqu'", typed.lowercased() == "a" { return keepCase("à", like: typed) }
     guard typed.count >= 2, isWord(typed) else { return typed }
     let word = typed.lowercased()
     let prev = previous ?? ""
     if word == "jetais" && ["je", "tu"].contains(prev) { return typed }
-    if let fix = Self.common[word] { return keepCase(fix, like: typed) }
+    if let fix = Self.common[word] {
+      // Do not add a second apostrophe inside an unknown token. French
+      // prefixes can still precede an elision, as in "d'aujourd'hui".
+      if prev.hasSuffix("'"), fix.contains("'"), !["d'", "qu'", "l'", "jusqu'"].contains(prev) { return typed }
+      return keepCase(fix, like: typed)
+    }
     if Self.borrowedWords.contains(word) { return typed }
     if french {
+      if word == "prive", prev == "en" { return keepCase("privé", like: typed) }
       if word == "resume", ["je", "il", "elle", "on", "tu", "ca"].contains(prev) {
         return keepCase("résume", like: typed)
       }

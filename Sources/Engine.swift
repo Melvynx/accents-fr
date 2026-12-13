@@ -47,7 +47,7 @@ final class Engine {
   ]
   static let adverbs: Set<String> = [
     "pas", "bien", "deja", "jamais", "tout", "toujours", "encore", "trop", "tres", "vraiment", "aussi", "plus",
-    "mal", "presque", "enfin", "rien", "souvent", "beaucoup", "peu", "vite", "juste", "finalement",
+    "mal", "presque", "enfin", "recemment", "rien", "souvent", "beaucoup", "peu", "vite", "juste", "finalement",
   ]
   // Words that also exist with é but are almost always meant without it after "est" / "a"
   static let notParticiples: Set<String> = [
@@ -213,8 +213,13 @@ final class Engine {
 
     if !kept(current) {
       let prev = history.dropLast().last
-      history[i].text = spelling.fix(current, previous: prev?.followsWord == true ? prev?.key : nil,
-                                     french: french && first > 0)
+      let lower = current.lowercased()
+      if (lower == "tache" || lower == "taches"), describesTask(at: i) {
+        history[i].text = keepCase(current.count == 5 ? "tâche" : "tâches", like: current)
+      } else {
+        history[i].text = spelling.fix(current, previous: prev?.followsWord == true ? prev?.key : nil,
+                                       french: french && first > 0)
+      }
     }
     // "c'est" is kept as two words ("c'" + "est") so the rules see "est"
     if let quote = history[i].text.firstIndex(of: "'"), history[i].text.index(after: quote) < history[i].text.endIndex {
@@ -255,7 +260,12 @@ final class Engine {
     let a = Array(old), b = Array(new)
     var same = 0
     while same < min(a.count, b.count) && a[same] == b[same] { same += 1}
-    let words = zip(old.split(separator: " "), new.split(separator: " ")).filter { $0 != $1 }
+    let before = old.split(separator: " "), after = new.split(separator: " ")
+    // An elision can join two words. Undo and history need both original words.
+    if before.count != after.count {
+      return Edit(delete: a.count - same, insert: String(b[same...]), removed: String(a[same...]), old: old, new: new)
+    }
+    let words = zip(before, after).filter { $0 != $1 }
     return Edit(
       delete: a.count - same, insert: String(b[same...]), removed: String(a[same...]),
       old: words.map { String($0.0) }.joined(separator: " "), new: words.map { String($0.1) }.joined(separator: " "))
@@ -313,6 +323,9 @@ final class Engine {
     "repete": ("répète", "répété"), "redige": ("rédige", "rédigé"), "realise": ("réalise", "réalisé"),
     "developpe": ("développe", "développé"), "decide": ("décide", "décidé"), "recree": ("recrée", "recréé"),
     "remplace": ("remplace", "remplacé"), "teste": ("teste", "testé"), "corrige": ("corrige", "corrigé"),
+    "telecharge": ("télécharge", "téléchargé"), "deplace": ("déplace", "déplacé"),
+    "implemente": ("implémente", "implémenté"), "reutilise": ("réutilise", "réutilisé"),
+    "separe": ("sépare", "séparé"), "evite": ("évite", "évité"),
     "envoye": ("envoyé", "envoyé"), "termine": ("termine", "terminé"), "ajoute": ("ajoute", "ajouté"),
   ]
 
@@ -386,6 +399,17 @@ final class Engine {
     "importe", "partout", "explique", "trouve", "trouver", "voici", "voila", "comprends", "cherche",
   ]
 
+  // A task and a stain differ by one accent. Leave an isolated "tache" alone.
+  private func describesTask(at i: Int) -> Bool {
+    guard i >= 2, history[i - 1].sep == " ", history[i - 2].sep == " " else { return false }
+    let previous = history[i - 1].key
+    if ["nouvelle", "nouvelles", "prochaine", "prochaines"].contains(previous) { return true }
+    guard Self.determiners.contains(previous) || previous == "de" else { return false }
+    return ["relance", "relancer", "lance", "lancer", "termine", "terminer", "execute", "executer", "reprends",
+            "reprendre", "liste", "gestion", "gestionnaire", "planifie", "planifier", "annule", "assigne",
+            "cree", "creer", "ajoute", "ajouter", "priorite"].contains(history[i - 2].key)
+  }
+
   private func shouldAccentA(_ k: Int, prev: String, next: Token) -> Bool {
     let n = next.key
     // A sign-off after a comma starts a new phrase, even after a capitalized name.
@@ -424,6 +448,13 @@ final class Engine {
       if Self.beforeWhere.contains(prev) || (k == 0 && Self.whereNext.contains(n)) {
         t.text = keepCase("où", like: t.text)
       }
+    case "si" where t.sep == " " && (n == "il" || n == "ils"):
+      t.text = String(t.text.prefix(1))
+      t.sep = "'"
+    case "memes" where ["les", "ces", "aux", "des"].contains(prev)
+        && ["fichiers", "images", "pages", "mots", "choses", "options", "regles", "couleurs", "resultats",
+            "informations", "parametres", "problemes", "noms", "dossiers", "donnees"].contains(n):
+      t.text = keepCase("mêmes", like: t.text)
     // After a noun or a quoted expression, wait for the negation. Leave
     // English "nest" and product names such as "Google Nest" alone.
     case "nest" where t.sep == " " && (n == "pas" || n == "jamais") && (t.text == "nest" || k == 0):

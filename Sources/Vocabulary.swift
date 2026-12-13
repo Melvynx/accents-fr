@@ -47,9 +47,9 @@ enum Vocabulary {
     confirmes continues corrige corriges cote demandes donnes enregistre enregistres envoye essaye essayes
     expliques facilite fatigues fermes gagnes gardes graves installes invites lances manges memes montes
     montres notes oblige organise organises oublies parles partages passes pense penses pousses publie
-    publies regardes remplace remplaces supprime supprimes telecharge termines teste testes travaille
+    publies regardes remplace remplaces supprime supprimes termines teste testes travaille
     travailles trompes trouve trouves utilises valides occupe attendre interface attends communication
-    quelque enfin déjà
+    quelque enfin déjà tache taches prive
     """, french: true)
 
     // Grouping by the original spelling keeps the most common reading first.
@@ -75,7 +75,12 @@ enum Vocabulary {
     accéder régler déployer écouter recréer définir rédiger intégrer envoyer accélérer télécharger terminer
     réessayer réparer compléter économiser ajouter réfléchir vérifie prépare crée gère préfère arrête répète
     génère récupère démarre améliore désactive réalise développe rédige décide espère écoute répond réponds
-    enlève détecte vérité associé
+    enlève détecte vérité associé manière manières défaut développeur développeurs séparer désinscrire
+    différentes différents paramètre résoudre étrange récemment évident évidemment spécifique spécifiques
+    reçois reçoit reçoivent répondu réussis réussir réfléchis découvrir préciser troisième
+    télécharge déplace implémente implémenter réutilise réutiliser sépare évite résout vérifies nouveautés
+    générations élément éléments thème thèmes caméra caméras schéma schémas références référence
+    dépenses zéro sérieux intégralité intérieur éditeur éditeurs état
     """, french: true, variants: true)
 
     // Participles that also have a valid present or noun reading.
@@ -84,7 +89,7 @@ enum Vocabulary {
     cré vérifi gér préfér arrêt génér récupér répét rédig réalis développ décid recré remplac test corrig
     ajout télécharg lanc donn montr utilis partag essay chang parl ferm gard affich charg continu install
     demand expliqu valid bloqu not mont trouv gagn regard oubli travaill organis aid amélior détect confirm
-    approuv pens achet enregistr supprim publi aim
+    approuv pens achet enregistr supprim publi aim déplac implément réutilis sépar évit
     """.split(whereSeparator: \.isWhitespace) {
       for suffix in ["é", "ée", "és", "ées"] {
         add(String(stem) + suffix, french: true, variants: true)
@@ -95,6 +100,7 @@ enum Vocabulary {
     add("""
     a an and the on my with me you we they she he here there this these that those is are was am as it be
     for to in of at or from have will do can not new first text code your check open update release user
+    camera cameras element elements theme themes generations reference references zero schema schemas
     quick file folder editor simple language test edit medium cover cold call resume prepare details demo
     present complete creation presentation experience verifier decision meme credits region english active
     actives age aide aides amelioration ameliorations arrive arrives bebe cafe categories change changes
