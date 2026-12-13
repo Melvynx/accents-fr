@@ -53,6 +53,20 @@ La compilation locale utilise une signature ad hoc par défaut. Quitte les autre
 
 Le [moteur](Sources/Engine.swift) analyse les mots voisins. Le [dictionnaire local](Sources/Vocabulary.swift) répond immédiatement et les [recherches macOS](Sources/Lookup.swift) s’exécutent hors du fil de saisie. Pour contribuer, ajoute un exemple minimal et son résultat attendu dans [tests/main.swift](tests/main.swift), sans texte personnel.
 
+Le [guide technique](docs/how-it-works.md) décrit la saisie, les règles, les recherches en arrière-plan et les vérifications à faire dans un éditeur.
+
+## Démarrage à la connexion
+
+Pour une installation depuis les sources avec un certificat Developer ID, quitte d’abord l’app. Retire son éventuelle entrée manuelle dans les éléments d’ouverture pour éviter un double démarrage. Exécute ensuite ces commandes à la racine du dépôt en remplaçant l’identité de signature par la tienne.
+
+```sh
+SIGN_IDENTITY="Developer ID Application: …" ./build.sh
+./tools/install.sh --check
+./tools/install.sh
+```
+
+L’option `--check` prépare et vérifie la copie dans `build/` sans modifier l’installation. Le dernier appel installe le paquet signé dans `~/Applications` et crée un LaunchAgent qui lance l’app à la connexion et la relance après un crash. Pour désactiver ce démarrage, exécute `launchctl bootout "gui/$(id -u)/com.melvynx.accentsfr"` puis déplace `~/Library/LaunchAgents/com.melvynx.accentsfr.plist` dans la Corbeille.
+
 ## Licence
 
 Le code est sous [licence MIT](LICENSE). Les polices [Geist](site/public/geist-license.txt) et [Instrument Serif](site/public/instrument-serif-license.txt) du site sont distribuées sous licence SIL Open Font License.
