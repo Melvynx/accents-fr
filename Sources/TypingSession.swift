@@ -49,3 +49,17 @@ final class TypingSession {
     return nil
   }
 }
+
+extension Edit {
+  // Keep the user's c in place. If a busy editor misses the combining cedilla,
+  // "ca" stays readable instead of losing its first letter. Keep the logical
+  // edit intact so undo still replaces both graphemes, even before a period.
+  var keyboardReplacement: (delete: Int, insert: String) {
+    switch (old, new) {
+    case ("ca", "ça"), ("Ca", "Ça"), ("CA", "ÇA"):
+      return (delete - 1, "\u{0327}" + insert.dropFirst())
+    default:
+      return (delete, insert)
+    }
+  }
+}

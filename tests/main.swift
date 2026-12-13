@@ -317,6 +317,41 @@ for (input, expected, keepWord) in undoCases {
   if !ok { failed += 1 }
   print(ok ? "ok  " : "FAIL", "annule :", screen, "| liste :", kept ?? "-", ok ? "" : "   (attendu : \(expected) | \(keepWord ?? "-"))")
 }
+// Exercise the keystrokes, including an editor dropping the first insertion.
+// The engine's logical edit alone cannot catch this failure.
+func replayTyping(_ input: String, dropFirst: Bool = false) -> String {
+  let session = TypingSession()
+  var screen = ""
+  for ch in input {
+    let backspace = ch == "\u{8}"
+    let edit = backspace ? session.backspace(repeating: false)?.edit : session.type(ch)
+    if let edit {
+      let keys = edit.keyboardReplacement
+      screen.removeLast(keys.delete)
+      screen += keys.insert.dropFirst(dropFirst ? 1 : 0)
+    }
+    if !backspace { screen.append(ch) }
+    else if edit == nil { screen.removeLast() }
+  }
+  return screen
+}
+for (typed, expected) in [
+  ("ca ", "ça "), ("Ca!", "Ça!"), ("CA ", "ÇA "), ("ca. ", "ça. "),
+  ("ca\n", "ça\n"), ("ca ca ca ", "ça ça ça "), ("a ", "a "), ("ça ", "ça "),
+  ("avant ca \u{8}\u{8}", "avant ca"), ("avant ca. \u{8}\u{8}", "avant ca."),
+  ("ca.fr ", "ca.fr "), ("francais ", "français "),
+] {
+  total += 1
+  if replayTyping(typed) != expected { failed += 1; print("FAIL replay", typed.debugDescription) }
+}
+for typed in ["ca ", "Ca!", "CA ", "ca. ", "ca\n", "avant ca ca ca "] {
+  total += 1
+  if replayTyping(typed, dropFirst: true) != typed {
+    failed += 1
+    print("FAIL missing cedilla", typed.debugDescription)
+  }
+}
+
 // Exercise the exact state machine used by the event tap. A nil result means that
 // Backspace should pass through normally, with no injected text.
 func testSession(_ name: String, _ check: (TypingSession) -> Bool) {

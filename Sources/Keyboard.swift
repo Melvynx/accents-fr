@@ -270,7 +270,8 @@ final class Keyboard: @unchecked Sendable {
       }
       replay(down, proxy: proxy)
     }
-    for _ in 0..<edit.delete { press(51) }
-    for ch in edit.insert { press(0, ch) }
+    let replacement = edit.keyboardReplacement
+    for _ in 0..<replacement.delete { press(51) }
+    for ch in replacement.insert { press(0, ch) }
   }
 }
