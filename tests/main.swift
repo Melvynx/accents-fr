@@ -349,6 +349,17 @@ for (typed, expected) in [
   ("ca\n", "ça\n"), ("ca ca ca ", "ça ça ça "), ("a ", "a "), ("ça ", "ça "),
   ("avant ca \u{8}\u{8}", "avant ca"), ("avant ca. \u{8}\u{8}", "avant ca."),
   ("ca.fr ", "ca.fr "), ("francais ", "français "),
+  ("je fais ca tous les jours mais ca marrive jamais ", "je fais ça tous les jours mais ça m'arrive jamais "),
+  ("ça marrive jamais ", "ça m'arrive jamais "), ("marrive ", "m'arrive "),
+  ("Marrive ", "M'arrive "), ("MARRIVE ", "M'ARRIVE "),
+  ("ca tarrive aussi ?", "ça t'arrive aussi ?"), ("ca marrivait souvent ", "ça m'arrivait souvent "),
+  ("ca peut marriver ", "ça peut m'arriver "), ("ca tarrivera ", "ça t'arrivera "),
+  ("marrive \u{8}\u{8}", "marrive"), ("ça m'arrive jamais ", "ça m'arrive jamais "),
+  ("m'arrive nest pas fixer ?", "m'arrive n'est pas fixer ?"),
+  ("ce mot nest pas corrige ", "ce mot n'est pas corrigé "),
+  ("the bird left the nest ", "the bird left the nest "), ("Google Nest ", "Google Nest "),
+  ("nest.js ", "nest.js "), ("marrive.fr ", "marrive.fr "), ("@marrive ", "@marrive "),
+  ("marriveTest ", "marriveTest "), ("`marrive nest pas` ", "`marrive nest pas` "),
   ("je fais ca tous les jours ", "je fais ça tous les jours "),
   ("je fais ca tous les jours", "je fais ça tous les jours"),
   ("Ca, ca marche !", "Ça, ça marche !"),
@@ -385,6 +396,14 @@ func testSession(_ name: String, _ check: (TypingSession) -> Bool) {
 testSession("two deliberate backspaces") { s in
   guard s.backspace(repeating: false) == nil, let fix = s.backspace(repeating: false) else { return false }
   return fix.edit.insert == "ca" && fix.edit.delete == 2 && s.backspace(repeating: false) == nil
+}
+testSession("marrive works before the first system lookup") { s in
+  !s.engine.spelling.needsLookup("marrive") && s.engine.spelling.fix("marrive", previous: "ca", french: true) == "m'arrive"
+}
+testSession("a manual exception for marrive takes priority") { s in
+  s.engine.keep = ["marrive"]
+  for ch in "marrive " { if s.type(ch) != nil { return false } }
+  return true
 }
 testSession("held delete does not teach an exception") { s in
   _ = s.backspace(repeating: false)

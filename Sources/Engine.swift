@@ -424,6 +424,10 @@ final class Engine {
       if Self.beforeWhere.contains(prev) || (k == 0 && Self.whereNext.contains(n)) {
         t.text = keepCase("où", like: t.text)
       }
+    // After a noun or a quoted expression, wait for the negation. Leave
+    // English "nest" and product names such as "Google Nest" alone.
+    case "nest" where t.sep == " " && (n == "pas" || n == "jamais") && (t.text == "nest" || k == 0):
+      t.text = keepCase("n'est", like: t.text)
     case "quest" where n == "ce" && t.sep == "-":
       t.text = keepCase("qu'est", like: t.text)
     case "meme" where ["si", "pas", "chose", "quand", "pour", "avec", "les", "le", "la"].contains(n):

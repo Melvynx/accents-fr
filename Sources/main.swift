@@ -63,7 +63,7 @@ func addKeep(_ word: String) {
 let undoneKey = "undoneAt"
 let undoWindow: TimeInterval = 10 * 60
 let neverAutoKeep: Set<String> = ["ca", "cest", "jai", "tot", "a", "ou", "deja", "meme", "tres", "etait", "ete",
-  "quon", "dun", "dune", "lai", "nest", "quil", "quelle", "sil", "maniere", "dattendre", "apres", "voila", "la"]
+  "quon", "dun", "dune", "lai", "nest", "marrive", "tarrive", "quil", "quelle", "sil", "maniere", "dattendre", "apres", "voila", "la"]
 func undoneWord(_ word: String) {
   let key = plain(word)
   let now = Date().timeIntervalSince1970
